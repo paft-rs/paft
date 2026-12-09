@@ -38,13 +38,13 @@ All notable changes to this project will be documented in this file.
     `stock_based_compensation`, `change_in_working_capital`), which are signed
     by their effect on operating cash flow and must not be summed with the
     direct flows, and from balances such as `end_cash_position`.
-  - `IncomeStatementRow` expense lines, `depreciation_and_amortization`
-    included, are positive magnitudes to be subtracted rather than signed cash
-    flows.
+  - `IncomeStatementRow` expense lines are negative, as Yahoo sends them, so
+    each is added to reach the line below it. `depreciation_and_amortization`
+    is the one exception and stays a positive expense magnitude.
   - `BalanceSheetRow::treasury_stock` is carried negative, as the
     contra-equity account the equity section presents.
   - `ebit` and `ebitda` are the **unadjusted** measures only, defined as
-    `pretax_income + interest_expense - interest_income` and that plus
+    `pretax_income - interest_expense - interest_income` and that plus
     `depreciation_and_amortization`. Source-reported values under those
     definitions belong in these fields; adjusted variants such as "Adjusted
     EBITDA", with add-backs for stock-based compensation, restructuring, or

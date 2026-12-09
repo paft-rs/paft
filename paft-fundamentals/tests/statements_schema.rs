@@ -215,20 +215,21 @@ fn income_statement_row_dataframe_schema_is_exact() {
     let row = IncomeStatementRow {
         period: ReportingPeriod::annual(2024).unwrap(),
         total_revenue: Some(usd(10_000)),
-        cost_of_revenue: Some(usd(4_000)),
+        cost_of_revenue: Some(usd(-4_000)),
         gross_profit: Some(usd(6_000)),
-        research_and_development: Some(usd(1_000)),
-        selling_general_and_administrative: Some(usd(1_500)),
-        operating_expenses: Some(usd(2_500)),
+        research_and_development: Some(usd(-1_000)),
+        selling_general_and_administrative: Some(usd(-1_500)),
+        operating_expenses: Some(usd(-2_500)),
         operating_income: Some(usd(3_500)),
         interest_income: Some(usd(120)),
-        interest_expense: Some(usd(200)),
-        // ebit = pretax_income + interest_expense - interest_income
-        //      = 3420 + 200 - 120; ebitda = ebit + d&a = 3500 + 600.
+        interest_expense: Some(usd(-200)),
+        // Expenses are negative, as Yahoo sends them.
+        // ebit = pretax_income - interest_expense - interest_income
+        //      = 3420 - (-200) - 120; ebitda = ebit + d&a = 3500 + 600.
         ebit: Some(usd(3_500)),
         ebitda: Some(usd(4_100)),
         pretax_income: Some(usd(3_420)),
-        income_tax_expense: Some(usd(700)),
+        income_tax_expense: Some(usd(-700)),
         depreciation_and_amortization: Some(usd(600)),
         net_income_from_continuing_operations: Some(usd(2_720)),
         net_income: Some(usd(2_720)),

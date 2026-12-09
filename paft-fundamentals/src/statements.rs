@@ -17,15 +17,16 @@ use paft_money::{Money, Price, QuantityAmount};
 /// Expense lines on this struct - [`Self::cost_of_revenue`],
 /// [`Self::research_and_development`],
 /// [`Self::selling_general_and_administrative`],
-/// [`Self::operating_expenses`], [`Self::interest_expense`],
-/// [`Self::income_tax_expense`], and
-/// [`Self::depreciation_and_amortization`] - are **positive magnitudes to be
-/// subtracted**, as the income statement presents them. They are not signed
-/// cash flows: the inflow-positive/outflow-negative convention documented on
-/// [`CashflowRow`] does **not** apply here. Note in particular that
-/// [`Self::depreciation_and_amortization`] here is an expense magnitude,
-/// whereas [`CashflowRow::depreciation_and_amortization`] is a positive
-/// add-back within operating cash flow.
+/// [`Self::operating_expenses`], [`Self::interest_expense`], and
+/// [`Self::income_tax_expense`] - are **negative**, as Yahoo sends them. A
+/// line is added to reach the line below it, the same way outflows are
+/// negative on [`CashflowRow`]: for example `gross_profit = total_revenue +
+/// cost_of_revenue`. A positive expense value is a credit, such as a tax
+/// benefit.
+///
+/// The one exception is [`Self::depreciation_and_amortization`], which is
+/// still a **positive** expense magnitude. It comes from a source that
+/// reports it positive, and stays so until that source changes; see the field.
 ///
 /// Result lines ([`Self::operating_income`], [`Self::pretax_income`],
 /// [`Self::net_income_from_continuing_operations`], [`Self::net_income`], and
@@ -54,9 +55,10 @@ use paft_money::{Money, Price, QuantityAmount};
 /// the other fields of this row:
 ///
 /// - [`Self::ebit`] is earnings before interest and taxes:
-///   `pretax_income + interest_expense - interest_income`.
+///   `pretax_income - interest_expense - interest_income`, where
+///   `interest_expense` is negative.
 /// - [`Self::ebitda`] is [`Self::ebit`] plus
-///   [`Self::depreciation_and_amortization`].
+///   [`Self::depreciation_and_amortization`], which is positive.
 ///
 /// A value a source reports under those definitions belongs here, even where
 /// it does not reconcile exactly to this row's own line items - sources draw
@@ -81,13 +83,14 @@ pub struct IncomeStatementRow {
     pub period: ReportingPeriod,
     /// Total revenue.
     pub total_revenue: Option<Money>,
-    /// Cost of revenue (cost of goods sold).
+    /// Cost of revenue (cost of goods sold), negative:
+    /// `gross_profit = total_revenue + cost_of_revenue`.
     pub cost_of_revenue: Option<Money>,
     /// Gross profit.
     pub gross_profit: Option<Money>,
-    /// Research and development expense.
+    /// Research and development expense, negative.
     pub research_and_development: Option<Money>,
-    /// Selling, general, and administrative expense.
+    /// Selling, general, and administrative expense, negative.
     pub selling_general_and_administrative: Option<Money>,
     /// Operating expenses, **excluding** cost of revenue.
     ///
@@ -95,28 +98,28 @@ pub struct IncomeStatementRow {
     /// (research and development, selling/general/administrative, and any other
     /// operating expenses), so the intended identity is:
     ///
-    /// `gross_profit - operating_expenses = operating_income`
+    /// `gross_profit + operating_expenses = operating_income`
     ///
     /// Providers that publish a "total expenses" figure inclusive of cost of
-    /// revenue may subtract `cost_of_revenue` to obtain this field, but only
+    /// revenue may take `cost_of_revenue` out of it to obtain this field, but only
     /// where the remainder is in fact the operating expense aggregate above -
     /// that is, where the provider's total covers cost of revenue plus the
     /// operating expense lines and nothing else. Totals that also fold in
     /// non-operating items (interest expense, income tax, other expense) do
-    /// not reduce to `operating_expenses` by that subtraction; leave this
-    /// field `None` rather than mapping such a figure into it.
+    /// not reduce to `operating_expenses` that way; leave this field `None`
+    /// rather than mapping such a figure into it.
     ///
-    /// A positive magnitude, and an aggregate as reported; see the struct-level
-    /// notes on signs and derived fields.
+    /// Negative, and an aggregate as reported; see the struct-level notes on
+    /// signs and derived fields.
     pub operating_expenses: Option<Money>,
     /// Operating income.
     pub operating_income: Option<Money>,
     /// Interest income.
     pub interest_income: Option<Money>,
-    /// Interest expense.
+    /// Interest expense, negative.
     pub interest_expense: Option<Money>,
     /// Earnings before interest and taxes, **unadjusted**:
-    /// `pretax_income + interest_expense - interest_income`.
+    /// `pretax_income - interest_expense - interest_income`.
     ///
     /// Carried as reported. Adjusted variants with further exclusions or
     /// add-backs do not belong here; see the struct-level note on what `ebit`
@@ -133,9 +136,15 @@ pub struct IncomeStatementRow {
     pub ebitda: Option<Money>,
     /// Pretax income.
     pub pretax_income: Option<Money>,
-    /// Income tax expense (provision for income taxes).
+    /// Income tax expense (provision for income taxes), negative for an expense
+    /// and positive for a tax benefit.
     pub income_tax_expense: Option<Money>,
     /// Depreciation and amortization recognized on the income statement.
+    ///
+    /// The one expense line that is **positive**, an expense magnitude, because
+    /// its source still reports it that way; the other expense lines are
+    /// negative. [`CashflowRow::depreciation_and_amortization`] is also
+    /// positive, as an add-back within operating cash flow.
     pub depreciation_and_amortization: Option<Money>,
     /// Net income from continuing operations.
     pub net_income_from_continuing_operations: Option<Money>,
