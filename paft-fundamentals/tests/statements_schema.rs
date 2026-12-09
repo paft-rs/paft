@@ -8,7 +8,7 @@
 
 use paft_decimal::Decimal;
 use paft_domain::ReportingPeriod;
-use paft_fundamentals::{BalanceSheetRow, CashflowRow, IncomeStatementRow};
+use paft_fundamentals::{BalanceSheetRow, CashflowRow, IncomeStatementRow, MaturitySchedule};
 use paft_money::{Currency, IsoCurrency, Money, Price, QuantityAmount};
 use paft_utils::dataframe::ToDataFrame;
 use polars::prelude::{DataFrame, DataType};
@@ -67,6 +67,8 @@ const INCOME_STATEMENT_SCHEMA: &[(&str, DataType)] = &[
     ("operating_income.currency", DataType::String),
     ("interest_income.amount", DataType::Decimal(38, 10)),
     ("interest_income.currency", DataType::String),
+    ("net_interest_income.amount", DataType::Decimal(38, 10)),
+    ("net_interest_income.currency", DataType::String),
     ("interest_expense.amount", DataType::Decimal(38, 10)),
     ("interest_expense.currency", DataType::String),
     ("ebit.amount", DataType::Decimal(38, 10)),
@@ -130,6 +132,7 @@ const BALANCE_SHEET_SCHEMA: &[(&str, DataType)] = &[
     ("long_term_debt.amount", DataType::Decimal(38, 10)),
     ("long_term_debt.currency", DataType::String),
     ("shares_outstanding", DataType::UInt64),
+    ("treasury_shares", DataType::UInt64),
     ("current_assets.amount", DataType::Decimal(38, 10)),
     ("current_assets.currency", DataType::String),
     ("current_liabilities.amount", DataType::Decimal(38, 10)),
@@ -177,6 +180,78 @@ const BALANCE_SHEET_SCHEMA: &[(&str, DataType)] = &[
     ("working_capital.currency", DataType::String),
     ("tangible_book_value.amount", DataType::Decimal(38, 10)),
     ("tangible_book_value.currency", DataType::String),
+    ("invested_capital.amount", DataType::Decimal(38, 10)),
+    ("invested_capital.currency", DataType::String),
+    ("debt_maturities.year_1.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.year_1.currency", DataType::String),
+    ("debt_maturities.year_2.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.year_2.currency", DataType::String),
+    ("debt_maturities.year_3.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.year_3.currency", DataType::String),
+    ("debt_maturities.year_4.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.year_4.currency", DataType::String),
+    ("debt_maturities.year_5.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.year_5.currency", DataType::String),
+    ("debt_maturities.beyond.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.beyond.currency", DataType::String),
+    ("debt_maturities.total.amount", DataType::Decimal(38, 10)),
+    ("debt_maturities.total.currency", DataType::String),
+    (
+        "operating_lease_maturities.year_1.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.year_1.currency",
+        DataType::String,
+    ),
+    (
+        "operating_lease_maturities.year_2.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.year_2.currency",
+        DataType::String,
+    ),
+    (
+        "operating_lease_maturities.year_3.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.year_3.currency",
+        DataType::String,
+    ),
+    (
+        "operating_lease_maturities.year_4.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.year_4.currency",
+        DataType::String,
+    ),
+    (
+        "operating_lease_maturities.year_5.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.year_5.currency",
+        DataType::String,
+    ),
+    (
+        "operating_lease_maturities.beyond.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.beyond.currency",
+        DataType::String,
+    ),
+    (
+        "operating_lease_maturities.total.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "operating_lease_maturities.total.currency",
+        DataType::String,
+    ),
 ];
 
 const CASHFLOW_SCHEMA: &[(&str, DataType)] = &[
@@ -218,6 +293,24 @@ const CASHFLOW_SCHEMA: &[(&str, DataType)] = &[
     ("cash_dividends_paid.currency", DataType::String),
     ("end_cash_position.amount", DataType::Decimal(38, 10)),
     ("end_cash_position.currency", DataType::String),
+    ("income_taxes_paid.amount", DataType::Decimal(38, 10)),
+    ("income_taxes_paid.currency", DataType::String),
+    (
+        "diluted_adjusted_funds_from_operations.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "diluted_adjusted_funds_from_operations.currency",
+        DataType::String,
+    ),
+    (
+        "diluted_adjusted_funds_from_operations_per_share.amount",
+        DataType::Decimal(38, 10),
+    ),
+    (
+        "diluted_adjusted_funds_from_operations_per_share.currency",
+        DataType::String,
+    ),
 ];
 
 #[test]
@@ -232,15 +325,16 @@ fn income_statement_row_dataframe_schema_is_exact() {
         operating_expenses: Some(usd(-2_500)),
         operating_income: Some(usd(3_500)),
         interest_income: Some(usd(120)),
+        net_interest_income: Some(usd(-80)),
         interest_expense: Some(usd(-200)),
         // Expenses are negative, as Yahoo sends them.
         // ebit = pretax_income - interest_expense - interest_income
-        //      = 3420 - (-200) - 120; ebitda = ebit + d&a = 3500 + 600.
+        //      = 3420 - (-200) - 120; ebitda = ebit - d&a = 3500 - (-600).
         ebit: Some(usd(3_500)),
         ebitda: Some(usd(4_100)),
         pretax_income: Some(usd(3_420)),
         income_tax_expense: Some(usd(-700)),
-        depreciation_and_amortization: Some(usd(600)),
+        depreciation_and_amortization: Some(usd(-600)),
         net_income_from_continuing_operations: Some(usd(2_720)),
         net_income: Some(usd(2_720)),
         net_income_common_stockholders: Some(usd(2_700)),
@@ -270,6 +364,7 @@ fn balance_sheet_row_dataframe_schema_is_exact() {
         cash: Some(usd(600)),
         long_term_debt: Some(usd(1_200)),
         shares_outstanding: Some(1_000_000),
+        treasury_shares: Some(20_000),
         current_assets: Some(usd(2_000)),
         current_liabilities: Some(usd(600)),
         accounts_receivable: Some(usd(400)),
@@ -289,6 +384,17 @@ fn balance_sheet_row_dataframe_schema_is_exact() {
         minority_interest: None,
         working_capital: Some(usd(1_400)),
         tangible_book_value: Some(usd(2_050)),
+        invested_capital: Some(usd(4_500)),
+        debt_maturities: Some(MaturitySchedule {
+            year_1: Some(usd(300)),
+            year_2: None,
+            year_3: Some(usd(200)),
+            year_4: Some(usd(100)),
+            year_5: Some(usd(400)),
+            beyond: Some(usd(520)),
+            total: Some(usd(1_500)),
+        }),
+        operating_lease_maturities: None,
     };
 
     let df = row.to_dataframe().unwrap();
@@ -314,6 +420,9 @@ fn cashflow_row_dataframe_schema_is_exact() {
         repurchase_of_capital_stock: Some(usd(-100)),
         cash_dividends_paid: Some(usd(-60)),
         end_cash_position: Some(usd(1_000)),
+        income_taxes_paid: Some(usd(-90)),
+        diluted_adjusted_funds_from_operations: Some(usd(450)),
+        diluted_adjusted_funds_from_operations_per_share: Some(usd_price("4.28")),
     };
 
     let df = row.to_dataframe().unwrap();
@@ -335,6 +444,7 @@ fn all_none_rows_produce_the_same_schema() {
         operating_expenses: None,
         operating_income: None,
         interest_income: None,
+        net_interest_income: None,
         interest_expense: None,
         ebit: None,
         ebitda: None,
@@ -364,6 +474,7 @@ fn all_none_rows_produce_the_same_schema() {
         cash: None,
         long_term_debt: None,
         shares_outstanding: None,
+        treasury_shares: None,
         current_assets: None,
         current_liabilities: None,
         accounts_receivable: None,
@@ -383,6 +494,9 @@ fn all_none_rows_produce_the_same_schema() {
         minority_interest: None,
         working_capital: None,
         tangible_book_value: None,
+        invested_capital: None,
+        debt_maturities: None,
+        operating_lease_maturities: None,
     };
     assert_schema(&balance.to_dataframe().unwrap(), BALANCE_SHEET_SCHEMA);
 
@@ -402,6 +516,9 @@ fn all_none_rows_produce_the_same_schema() {
         repurchase_of_capital_stock: None,
         cash_dividends_paid: None,
         end_cash_position: None,
+        income_taxes_paid: None,
+        diluted_adjusted_funds_from_operations: None,
+        diluted_adjusted_funds_from_operations_per_share: None,
     };
     assert_schema(&cashflow.to_dataframe().unwrap(), CASHFLOW_SCHEMA);
 }

@@ -46,7 +46,7 @@ pub use crate::fundamentals::profile::{
 };
 #[cfg(feature = "fundamentals")]
 pub use crate::fundamentals::statements::{
-    BalanceSheetRow, Calendar, CashflowRow, IncomeStatementRow,
+    BalanceSheetRow, Calendar, CashflowRow, IncomeStatementRow, MaturitySchedule,
 };
 #[cfg(feature = "fundamentals")]
 pub use crate::fundamentals::statistics::KeyStatistics;

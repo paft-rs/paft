@@ -8,7 +8,7 @@ Fundamentals data models for the paft ecosystem: financial statements, analysis,
 [![Downloads](https://img.shields.io/crates/d/paft-fundamentals)](https://crates.io/crates/paft-fundamentals)
 
 - Profiles: `CompanyProfile`, `FundProfile`
-- Statements: `IncomeStatementRow`, `BalanceSheetRow`, `CashflowRow`, `Calendar`
+- Statements: `IncomeStatementRow`, `BalanceSheetRow`, `CashflowRow`, `MaturitySchedule`, `Calendar`
 - Analysis: earnings, recommendations, price targets, horizon-based trend/revision helper rows
 - Statistics: `KeyStatistics`
 - Holders: institutional, insiders

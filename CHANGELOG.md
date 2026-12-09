@@ -6,6 +6,21 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Fundamentals/statements: new `MaturitySchedule` (`year_1` … `year_5`,
+  `beyond`, `total`, each `Option<Money>`), the amounts due in each year after
+  the balance sheet date. Its `total` is the balance sheet amount, which need
+  not be the sum of the parts. `BalanceSheetRow` gains `invested_capital`
+  (`Money`), `treasury_shares` (`u64`, a positive share count),
+  `debt_maturities` and `operating_lease_maturities`
+  (`Option<MaturitySchedule>`). `IncomeStatementRow` gains
+  `net_interest_income` (`Money`). `CashflowRow` gains `income_taxes_paid`
+  (`Money`, negative for tax paid), `diluted_adjusted_funds_from_operations`
+  (`Money`, a REIT's diluted AFFO total) and
+  `diluted_adjusted_funds_from_operations_per_share` (`Price`, like
+  `diluted_eps`). The docs of `interest_income`, `working_capital` and
+  `tangible_book_value` now state their signs. Breaking for code that
+  constructs these rows as full literals.
+
 - Fundamentals/statements: `IncomeStatementRow` gains `total_unusual_items`,
   `tax_effect_of_unusual_items` and `stock_based_compensation` (`Money`), and
   `tax_rate` (`Decimal`, a ratio). Unusual items are positive for a one-off

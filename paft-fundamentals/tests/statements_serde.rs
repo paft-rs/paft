@@ -7,7 +7,7 @@
 
 use paft_decimal::Decimal;
 use paft_domain::ReportingPeriod;
-use paft_fundamentals::{BalanceSheetRow, CashflowRow, IncomeStatementRow};
+use paft_fundamentals::{BalanceSheetRow, CashflowRow, IncomeStatementRow, MaturitySchedule};
 use paft_money::{Currency, IsoCurrency, Money, Price, QuantityAmount};
 use serde_json::{Value, from_str, json, to_string};
 use std::str::FromStr;
@@ -42,15 +42,16 @@ fn income_row() -> IncomeStatementRow {
         operating_expenses: Some(usd("-2500")),
         operating_income: Some(usd("3500")),
         interest_income: Some(usd("120")),
+        net_interest_income: Some(usd("-80")),
         interest_expense: Some(usd("-200")),
         // Expenses are negative, as Yahoo sends them.
         // ebit = pretax_income - interest_expense - interest_income
-        //      = 3420 - (-200) - 120; ebitda = ebit + d&a = 3500 + 600.
+        //      = 3420 - (-200) - 120; ebitda = ebit - d&a = 3500 - (-600).
         ebit: Some(usd("3500")),
         ebitda: Some(usd("4100")),
         pretax_income: Some(usd("3420")),
         income_tax_expense: Some(usd("-700")),
-        depreciation_and_amortization: Some(usd("600")),
+        depreciation_and_amortization: Some(usd("-600")),
         net_income_from_continuing_operations: Some(usd("2720")),
         net_income: Some(usd("2720")),
         net_income_common_stockholders: Some(usd("2700")),
@@ -83,6 +84,9 @@ fn cashflow_row() -> CashflowRow {
         repurchase_of_capital_stock: Some(usd("-100")),
         cash_dividends_paid: Some(usd("-60")),
         end_cash_position: Some(usd("1000")),
+        income_taxes_paid: Some(usd("-90")),
+        diluted_adjusted_funds_from_operations: Some(usd("450")),
+        diluted_adjusted_funds_from_operations_per_share: Some(usd_price("4.28")),
     }
 }
 
@@ -95,6 +99,7 @@ fn balance_sheet_row() -> BalanceSheetRow {
         cash: Some(usd("600")),
         long_term_debt: Some(usd("1200")),
         shares_outstanding: Some(1_000_000),
+        treasury_shares: Some(20_000),
         current_assets: Some(usd("2000")),
         current_liabilities: Some(usd("600")),
         accounts_receivable: Some(usd("400")),
@@ -114,6 +119,17 @@ fn balance_sheet_row() -> BalanceSheetRow {
         minority_interest: None,
         working_capital: Some(usd("1400")),
         tangible_book_value: Some(usd("2050")),
+        invested_capital: Some(usd("4500")),
+        debt_maturities: Some(MaturitySchedule {
+            year_1: Some(usd("300")),
+            year_2: None,
+            year_3: Some(usd("200")),
+            year_4: Some(usd("100")),
+            year_5: Some(usd("400")),
+            beyond: Some(usd("520")),
+            total: Some(usd("1500")),
+        }),
+        operating_lease_maturities: None,
     }
 }
 
@@ -146,6 +162,7 @@ fn income_statement_row_serializes_every_field_under_its_declared_name() {
             "operating_expenses",
             "operating_income",
             "interest_income",
+            "net_interest_income",
             "interest_expense",
             "ebit",
             "ebitda",
@@ -180,6 +197,7 @@ fn balance_sheet_row_serializes_every_field_under_its_declared_name() {
             "cash",
             "long_term_debt",
             "shares_outstanding",
+            "treasury_shares",
             "current_assets",
             "current_liabilities",
             "accounts_receivable",
@@ -199,6 +217,9 @@ fn balance_sheet_row_serializes_every_field_under_its_declared_name() {
             "minority_interest",
             "working_capital",
             "tangible_book_value",
+            "invested_capital",
+            "debt_maturities",
+            "operating_lease_maturities",
         ],
     );
 }
@@ -223,13 +244,17 @@ fn cashflow_row_serializes_every_field_under_its_declared_name() {
             "repurchase_of_capital_stock",
             "cash_dividends_paid",
             "end_cash_position",
+            "income_taxes_paid",
+            "diluted_adjusted_funds_from_operations",
+            "diluted_adjusted_funds_from_operations_per_share",
         ],
     );
 }
 
 /// Each value type on a statement row has its own wire encoding: `Money` and
 /// `Price` are an amount string with a currency, and `QuantityAmount` is a
-/// transparent decimal string. `shares_outstanding` stays a JSON integer.
+/// transparent decimal string. Share counts stay JSON integers, and a
+/// maturity schedule is an object of its years.
 #[test]
 fn statement_value_types_have_their_expected_wire_encodings() {
     let income: Value = from_str(&to_string(&income_row()).unwrap()).unwrap();
@@ -253,43 +278,19 @@ fn statement_value_types_have_their_expected_wire_encodings() {
     // The point-in-time share count stays an integral JSON number.
     let balance: Value = from_str(&to_string(&balance_sheet_row()).unwrap()).unwrap();
     assert_eq!(balance["shares_outstanding"], json!(1_000_000));
+    assert_eq!(balance["treasury_shares"], json!(20_000));
     assert!(balance["minority_interest"].is_null());
-}
-
-/// Cash outflows and negative reconciliation adjustments keep their
-/// negative sign through a serde round trip.
-#[test]
-fn cashflow_negative_signs_survive_serialization() {
-    let cashflow: Value = from_str(&to_string(&cashflow_row()).unwrap()).unwrap();
-    for field in [
-        "capital_expenditures",
-        "repayment_of_debt",
-        "repurchase_of_capital_stock",
-        "cash_dividends_paid",
-        "change_in_working_capital",
-        "investing_cashflow",
-    ] {
-        assert!(
-            cashflow[field]["amount"].as_str().unwrap().starts_with('-'),
-            "{field} should preserve its negative sign"
-        );
-    }
-    assert_eq!(cashflow["issuance_of_debt"]["amount"], json!("300"));
-    assert_eq!(cashflow["end_cash_position"]["amount"], json!("1000"));
-}
-
-#[test]
-fn continuing_operations_loss_keeps_its_negative_sign() {
-    let mut income = income_row();
-    income.net_income_from_continuing_operations = Some(usd("-150"));
-    let json: Value = from_str(&to_string(&income).unwrap()).unwrap();
     assert_eq!(
-        json["net_income_from_continuing_operations"],
-        json!({"amount": "-150", "currency": "USD"})
-    );
-    assert_eq!(
-        from_str::<IncomeStatementRow>(&json.to_string()).unwrap(),
-        income
+        balance["debt_maturities"],
+        json!({
+            "year_1": {"amount": "300", "currency": "USD"},
+            "year_2": null,
+            "year_3": {"amount": "200", "currency": "USD"},
+            "year_4": {"amount": "100", "currency": "USD"},
+            "year_5": {"amount": "400", "currency": "USD"},
+            "beyond": {"amount": "520", "currency": "USD"},
+            "total": {"amount": "1500", "currency": "USD"},
+        })
     );
 }
 
@@ -314,26 +315,26 @@ fn statement_rows_round_trip_through_json() {
     );
 }
 
+/// Asserts that the period is 2024 and every other field serializes to null.
+fn assert_only_period_is_set(row: &impl serde::Serialize) {
+    let value: Value = from_str(&to_string(row).unwrap()).unwrap();
+    assert_eq!(value["period"], "2024");
+    for (field, value) in value.as_object().unwrap() {
+        if field != "period" {
+            assert!(value.is_null(), "{field} should be None");
+        }
+    }
+}
+
 /// Statement rows are forward-compatible payloads: omitting any optional field
 /// deserializes to `None` rather than failing, so payloads written before these
 /// fields existed still load.
 #[test]
 fn omitted_optional_fields_deserialize_to_none() {
-    let income: IncomeStatementRow = from_str(r#"{"period":"2024"}"#).unwrap();
-    assert_eq!(income.period, ReportingPeriod::annual(2024).unwrap());
-    assert!(income.total_revenue.is_none());
-    assert!(income.ebitda.is_none());
-    assert!(income.net_income_from_continuing_operations.is_none());
-    assert!(income.normalized_net_income.is_none());
-    assert!(income.basic_average_shares.is_none());
-
-    let balance: BalanceSheetRow = from_str(r#"{"period":"2024"}"#).unwrap();
-    assert!(balance.shares_outstanding.is_none());
-    assert!(balance.tangible_book_value.is_none());
-
-    let cashflow: CashflowRow = from_str(r#"{"period":"2024"}"#).unwrap();
-    assert!(cashflow.stock_based_compensation.is_none());
-    assert!(cashflow.end_cash_position.is_none());
+    let only_period = r#"{"period":"2024"}"#;
+    assert_only_period_is_set(&from_str::<IncomeStatementRow>(only_period).unwrap());
+    assert_only_period_is_set(&from_str::<BalanceSheetRow>(only_period).unwrap());
+    assert_only_period_is_set(&from_str::<CashflowRow>(only_period).unwrap());
 }
 
 /// Weighted-average share counts are non-negative by construction: a negative

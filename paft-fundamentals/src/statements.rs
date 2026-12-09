@@ -116,8 +116,14 @@ pub struct IncomeStatementRow {
     pub operating_expenses: Option<Money>,
     /// Operating income.
     pub operating_income: Option<Money>,
-    /// Interest income.
+    /// Interest income, usually **positive**; Yahoo sends a negative value
+    /// for a few periods (CDLR). Yahoo sends it for most companies other than
+    /// banks and insurers.
     pub interest_income: Option<Money>,
+    /// Net interest income, a bank's interest income less its interest
+    /// expense, **positive** when interest earned exceeds interest paid.
+    /// Yahoo sends it only for banks.
+    pub net_interest_income: Option<Money>,
     /// Interest expense, negative.
     pub interest_expense: Option<Money>,
     /// Earnings before interest and taxes, **unadjusted**:
@@ -214,6 +220,8 @@ pub struct IncomeStatementRow {
 /// - [`Self::working_capital`] - `current_assets - current_liabilities`.
 /// - [`Self::tangible_book_value`] - `total_equity - goodwill -
 ///   intangible_assets`.
+/// - [`Self::invested_capital`] - the capital provided by shareholders and
+///   lenders.
 ///
 /// Sources disagree on what enters each of these (which instruments count as
 /// debt, which securities count as short-term investments, whether minority
@@ -238,6 +246,9 @@ pub struct BalanceSheetRow {
     pub long_term_debt: Option<Money>,
     /// Shares outstanding.
     pub shares_outstanding: Option<u64>,
+    /// Common shares held in treasury, a **positive** share count; zero for a
+    /// company that holds none.
+    pub treasury_shares: Option<u64>,
     /// Total current assets.
     pub current_assets: Option<Money>,
     /// Total current liabilities.
@@ -286,14 +297,62 @@ pub struct BalanceSheetRow {
     /// Minority (non-controlling) interest.
     pub minority_interest: Option<Money>,
     /// Working capital, conceptually `current_assets - current_liabilities`.
+    /// Signed: negative when current liabilities exceed current assets.
     ///
     /// Derived value as reported; see the struct-level note on derived fields.
     pub working_capital: Option<Money>,
     /// Tangible book value, conceptually `total_equity - goodwill -
     /// intangible_assets`.
     ///
+    /// Signed: negative when goodwill and intangible assets exceed equity.
+    /// Yahoo's figure includes preferred stock.
+    ///
     /// Derived value as reported; see the struct-level note on derived fields.
     pub tangible_book_value: Option<Money>,
+    /// Invested capital, as the source defines it, **positive**.
+    ///
+    /// Yahoo's figure is total equity including minority interest plus total
+    /// debt. For banks its total debt includes customer deposits, so the figure
+    /// is many times equity.
+    ///
+    /// Derived value as reported; see the struct-level note on derived fields.
+    pub invested_capital: Option<Money>,
+    /// When the company's debt falls due, from the debt maturity table of its
+    /// annual or quarterly report.
+    pub debt_maturities: Option<MaturitySchedule>,
+    /// When the company's operating lease payments fall due, from the lease
+    /// maturity table of its annual or quarterly report.
+    pub operating_lease_maturities: Option<MaturitySchedule>,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "dataframe", derive(ToDataFrame))]
+/// The amounts due in each year after the balance sheet date, as the
+/// maturity table of an annual or quarterly report lists them.
+///
+/// Every amount is **zero or positive**. A source that reports a wider bucket, such as
+/// "one to five years", may put it in one year and leave the others `None`, so
+/// a missing year is not a zero. The row field holding a schedule is `None`
+/// when the source sends none of its parts.
+pub struct MaturitySchedule {
+    /// Due within one year.
+    pub year_1: Option<Money>,
+    /// Due in the second year.
+    pub year_2: Option<Money>,
+    /// Due in the third year.
+    pub year_3: Option<Money>,
+    /// Due in the fourth year.
+    pub year_4: Option<Money>,
+    /// Due in the fifth year.
+    pub year_5: Option<Money>,
+    /// Due after the fifth year.
+    pub beyond: Option<Money>,
+    /// The total the source reports, which is **not** necessarily the sum of
+    /// the parts: the parts are the amounts payable, while the total is the
+    /// balance sheet amount. For debt that is the carrying amount, net of
+    /// discounts and issuance costs; for operating leases it is the lease
+    /// liability, the present value of the payments.
+    pub total: Option<Money>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -312,7 +371,8 @@ pub struct BalanceSheetRow {
 /// [`Self::financing_cashflow`], the individual investing and financing lines
 /// [`Self::capital_expenditures`], [`Self::issuance_of_debt`],
 /// [`Self::repayment_of_debt`], [`Self::repurchase_of_capital_stock`], and
-/// [`Self::cash_dividends_paid`], and the derived [`Self::free_cash_flow`] -
+/// [`Self::cash_dividends_paid`], the supplemental
+/// [`Self::income_taxes_paid`], and the derived [`Self::free_cash_flow`] -
 /// are signed from the perspective of the company's cash balance, matching how
 /// the statement of cash flows is presented:
 ///
@@ -432,6 +492,24 @@ pub struct CashflowRow {
     /// A point-in-time balance, not a flow: the struct-level sign convention
     /// does not apply, and this is positive for a company holding cash.
     pub end_cash_position: Option<Money>,
+    /// Income taxes paid in cash, from the supplemental disclosures.
+    ///
+    /// **Negative** for tax paid and positive for a net refund, per the
+    /// struct-level sign convention. Already included in
+    /// [`Self::operating_cashflow`]; compare it with
+    /// [`IncomeStatementRow::income_tax_expense`] to see booked tax against
+    /// cash tax.
+    pub income_taxes_paid: Option<Money>,
+    /// A REIT's diluted adjusted funds from operations (AFFO), a non-GAAP total
+    /// as the company reports it: AFFO available to common stockholders plus
+    /// the AFFO allocable to dilutive non-controlling interests.
+    ///
+    /// A performance measure, not a cash flow: the struct-level sign
+    /// convention does not apply, and it is negative only for a loss.
+    pub diluted_adjusted_funds_from_operations: Option<Money>,
+    /// A REIT's diluted AFFO per common share, as the company reports it,
+    /// typed like [`IncomeStatementRow::diluted_eps`].
+    pub diluted_adjusted_funds_from_operations_per_share: Option<Price>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]

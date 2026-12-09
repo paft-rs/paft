@@ -116,7 +116,7 @@ pub mod fundamentals {
         EarningsEstimate, EarningsQuarter, EarningsQuarterEps, EarningsTrendRow, EarningsYear,
         EpsRevisions, EpsTrend, EsgInvolvement, EsgScores, EsgSummary, FundKind, FundProfile,
         FundamentalsError, IncomeStatementRow, InsiderPosition, InsiderRosterHolder,
-        InsiderTransaction, InstitutionalHolder, KeyStatistics, MajorHolder,
+        InsiderTransaction, InstitutionalHolder, KeyStatistics, MajorHolder, MaturitySchedule,
         NetSharePurchaseActivity, OtherFundKind, OtherInsiderPosition, OtherRecommendationAction,
         OtherRecommendationGrade, OtherTransactionType, PriceTarget, Profile, RecommendationAction,
         RecommendationGrade, RecommendationRow, RecommendationSummary, RevenueEstimate,

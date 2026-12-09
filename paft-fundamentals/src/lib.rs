@@ -67,5 +67,7 @@ pub use holders::{
 pub use profile::{
     Address, CompanyProfile, FundKind, FundProfile, OtherFundKind, Profile, ShareCount,
 };
-pub use statements::{BalanceSheetRow, Calendar, CashflowRow, IncomeStatementRow};
+pub use statements::{
+    BalanceSheetRow, Calendar, CashflowRow, IncomeStatementRow, MaturitySchedule,
+};
 pub use statistics::KeyStatistics;
