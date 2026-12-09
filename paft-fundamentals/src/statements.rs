@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use chrono::{DateTime, NaiveDate, Utc};
 #[cfg(feature = "dataframe")]
 use df_derive_macros::ToDataFrame;
+use paft_decimal::Decimal;
 use paft_domain::ReportingPeriod;
 use paft_money::{Money, Price, QuantityAmount};
 
@@ -44,6 +45,8 @@ use paft_money::{Money, Price, QuantityAmount};
 ///   dividends and minority interest, with source-specific deductions.
 /// - [`Self::normalized_net_income`] - net income with the items the source
 ///   labels unusual removed.
+/// - [`Self::total_unusual_items`] and [`Self::tax_effect_of_unusual_items`] -
+///   the source's own classification of one-off items.
 ///
 /// Recompute from the component line items when you need a value consistent
 /// with the rest of the row; use the derived field when you want what the
@@ -154,9 +157,33 @@ pub struct IncomeStatementRow {
     ///
     /// Derived value as reported; see the struct-level note on derived fields.
     pub net_income_common_stockholders: Option<Money>,
-    /// Net income excluding items the provider identifies as unusual (Yahoo's `NormalizedIncome`:
-    /// continuing net income − unusual items + their tax effect).
+    /// Net income excluding items the provider identifies as unusual, as the
+    /// provider computes it.
+    ///
+    /// Yahoo's `NormalizedIncome` follows Morningstar's convention, where a
+    /// cost is positive: [`Self::net_income_from_continuing_operations`] +
+    /// [`Self::total_unusual_items`] − [`Self::tax_effect_of_unusual_items`].
+    /// Morningstar counts stock-based compensation among the unusual items, so
+    /// this figure adds it back. Tenable doesn't use it and computes its own
+    /// normalized income from the component fields instead.
+    ///
+    /// Derived value as reported; see the struct-level note on derived fields.
     pub normalized_net_income: Option<Money>,
+    /// The total of the items the provider labels unusual (Yahoo's
+    /// `TotalUnusualItems`), signed as Morningstar sends it: a one-off cost is
+    /// **positive** and a one-off gain is **negative**, because normalized
+    /// income adds the value back.
+    pub total_unusual_items: Option<Money>,
+    /// The income tax effect of [`Self::total_unusual_items`] (Yahoo's
+    /// `TaxEffectOfUnusualItems`), with the same sign as the unusual items it
+    /// belongs to: positive for the tax saved on a one-off cost.
+    pub tax_effect_of_unusual_items: Option<Money>,
+    /// Stock-based compensation, a **positive** amount, the same figure as
+    /// [`CashflowRow::stock_based_compensation`].
+    pub stock_based_compensation: Option<Money>,
+    /// The effective income tax rate the provider calculates for the period,
+    /// as a ratio (`0.17` for 17%).
+    pub tax_rate: Option<Decimal>,
     /// Basic earnings per share.
     pub basic_eps: Option<Price>,
     /// Diluted earnings per share.

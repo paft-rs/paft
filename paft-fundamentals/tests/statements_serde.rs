@@ -55,6 +55,10 @@ fn income_row() -> IncomeStatementRow {
         net_income: Some(usd("2720")),
         net_income_common_stockholders: Some(usd("2700")),
         normalized_net_income: Some(usd("2650")),
+        total_unusual_items: Some(usd("-90")),
+        tax_effect_of_unusual_items: Some(usd("-20")),
+        stock_based_compensation: Some(usd("150")),
+        tax_rate: Some(Decimal::from_str("0.17").unwrap()),
         basic_eps: Some(usd_price("2.72")),
         diluted_eps: Some(usd_price("2.69")),
         basic_average_shares: Some(shares("1000000.25")),
@@ -113,113 +117,114 @@ fn balance_sheet_row() -> BalanceSheetRow {
     }
 }
 
-/// Every field of every statement row must be present in the serialized object,
-/// under the exact name declared on the struct, and no others. JSON object key
-/// order is not significant, so the key sets are compared sorted.
+/// Asserts that `row` serializes to an object holding exactly `expected` keys.
+/// JSON object key order is not significant, so the key sets are compared sorted.
+fn assert_serialized_keys(row: &impl serde::Serialize, mut expected: Vec<&str>) {
+    let value: Value = from_str(&to_string(row).unwrap()).unwrap();
+    let mut actual: Vec<&str> = value
+        .as_object()
+        .unwrap()
+        .keys()
+        .map(String::as_str)
+        .collect();
+    actual.sort_unstable();
+    expected.sort_unstable();
+    assert_eq!(actual, expected);
+}
+
 #[test]
-fn statement_rows_serialize_every_field_under_its_declared_name() {
-    let income: Value = from_str(&to_string(&income_row()).unwrap()).unwrap();
-    let mut expected_income = vec![
-        "period",
-        "total_revenue",
-        "cost_of_revenue",
-        "gross_profit",
-        "research_and_development",
-        "selling_general_and_administrative",
-        "operating_expenses",
-        "operating_income",
-        "interest_income",
-        "interest_expense",
-        "ebit",
-        "ebitda",
-        "pretax_income",
-        "income_tax_expense",
-        "depreciation_and_amortization",
-        "net_income_from_continuing_operations",
-        "net_income",
-        "net_income_common_stockholders",
-        "normalized_net_income",
-        "basic_eps",
-        "diluted_eps",
-        "basic_average_shares",
-        "diluted_average_shares",
-    ];
-    let mut actual: Vec<&str> = income
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(String::as_str)
-        .collect();
-    actual.sort_unstable();
-    expected_income.sort_unstable();
-    assert_eq!(actual, expected_income);
+fn income_statement_row_serializes_every_field_under_its_declared_name() {
+    assert_serialized_keys(
+        &income_row(),
+        vec![
+            "period",
+            "total_revenue",
+            "cost_of_revenue",
+            "gross_profit",
+            "research_and_development",
+            "selling_general_and_administrative",
+            "operating_expenses",
+            "operating_income",
+            "interest_income",
+            "interest_expense",
+            "ebit",
+            "ebitda",
+            "pretax_income",
+            "income_tax_expense",
+            "depreciation_and_amortization",
+            "net_income_from_continuing_operations",
+            "net_income",
+            "net_income_common_stockholders",
+            "normalized_net_income",
+            "total_unusual_items",
+            "tax_effect_of_unusual_items",
+            "stock_based_compensation",
+            "tax_rate",
+            "basic_eps",
+            "diluted_eps",
+            "basic_average_shares",
+            "diluted_average_shares",
+        ],
+    );
+}
 
-    let balance: Value = from_str(&to_string(&balance_sheet_row()).unwrap()).unwrap();
-    let mut expected_balance = vec![
-        "period",
-        "total_assets",
-        "total_liabilities",
-        "total_equity",
-        "cash",
-        "long_term_debt",
-        "shares_outstanding",
-        "current_assets",
-        "current_liabilities",
-        "accounts_receivable",
-        "inventory",
-        "accounts_payable",
-        "net_property_plant_equipment",
-        "goodwill",
-        "intangible_assets",
-        "total_debt",
-        "current_debt",
-        "cash_and_short_term_investments",
-        "other_current_assets",
-        "other_current_liabilities",
-        "retained_earnings",
-        "common_stock",
-        "treasury_stock",
-        "minority_interest",
-        "working_capital",
-        "tangible_book_value",
-    ];
-    let mut actual: Vec<&str> = balance
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(String::as_str)
-        .collect();
-    actual.sort_unstable();
-    expected_balance.sort_unstable();
-    assert_eq!(actual, expected_balance);
+#[test]
+fn balance_sheet_row_serializes_every_field_under_its_declared_name() {
+    assert_serialized_keys(
+        &balance_sheet_row(),
+        vec![
+            "period",
+            "total_assets",
+            "total_liabilities",
+            "total_equity",
+            "cash",
+            "long_term_debt",
+            "shares_outstanding",
+            "current_assets",
+            "current_liabilities",
+            "accounts_receivable",
+            "inventory",
+            "accounts_payable",
+            "net_property_plant_equipment",
+            "goodwill",
+            "intangible_assets",
+            "total_debt",
+            "current_debt",
+            "cash_and_short_term_investments",
+            "other_current_assets",
+            "other_current_liabilities",
+            "retained_earnings",
+            "common_stock",
+            "treasury_stock",
+            "minority_interest",
+            "working_capital",
+            "tangible_book_value",
+        ],
+    );
+}
 
-    let cashflow: Value = from_str(&to_string(&cashflow_row()).unwrap()).unwrap();
-    let mut expected_cashflow = vec![
-        "period",
-        "operating_cashflow",
-        "capital_expenditures",
-        "free_cash_flow",
-        "net_income",
-        "depreciation_and_amortization",
-        "stock_based_compensation",
-        "change_in_working_capital",
-        "investing_cashflow",
-        "financing_cashflow",
-        "issuance_of_debt",
-        "repayment_of_debt",
-        "repurchase_of_capital_stock",
-        "cash_dividends_paid",
-        "end_cash_position",
-    ];
-    let mut actual: Vec<&str> = cashflow
-        .as_object()
-        .unwrap()
-        .keys()
-        .map(String::as_str)
-        .collect();
-    actual.sort_unstable();
-    expected_cashflow.sort_unstable();
-    assert_eq!(actual, expected_cashflow);
+#[test]
+fn cashflow_row_serializes_every_field_under_its_declared_name() {
+    assert_serialized_keys(
+        &cashflow_row(),
+        vec![
+            "period",
+            "operating_cashflow",
+            "capital_expenditures",
+            "free_cash_flow",
+            "net_income",
+            "depreciation_and_amortization",
+            "stock_based_compensation",
+            "change_in_working_capital",
+            "investing_cashflow",
+            "financing_cashflow",
+            "issuance_of_debt",
+            "repayment_of_debt",
+            "repurchase_of_capital_stock",
+            "cash_dividends_paid",
+            "end_cash_position",
+        ],
+    );
 }
 
 /// Each value type on a statement row has its own wire encoding: `Money` and
@@ -242,6 +247,8 @@ fn statement_value_types_have_their_expected_wire_encodings() {
     // not a JSON number.
     assert_eq!(income["basic_average_shares"], json!("1000000.25"));
     assert_eq!(income["diluted_average_shares"], json!("1010000.5"));
+    // The tax rate is a plain ratio with no currency.
+    assert_eq!(income["tax_rate"], json!("0.17"));
 
     // The point-in-time share count stays an integral JSON number.
     let balance: Value = from_str(&to_string(&balance_sheet_row()).unwrap()).unwrap();

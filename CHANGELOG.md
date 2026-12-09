@@ -6,6 +6,15 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Fundamentals/statements: `IncomeStatementRow` gains `total_unusual_items`,
+  `tax_effect_of_unusual_items` and `stock_based_compensation` (`Money`), and
+  `tax_rate` (`Decimal`, a ratio). Unusual items are positive for a one-off
+  cost and negative for a one-off gain, as Morningstar sends them, and their
+  tax effect has the same sign; stock-based compensation is positive. The
+  `normalized_net_income` docs now state Morningstar's definition, which adds
+  back stock-based compensation. Breaking for code that constructs the row as
+  a full literal.
+
 - Fundamentals/statements: expanded `IncomeStatementRow`, `BalanceSheetRow`,
   and `CashflowRow` with additional common line items. New on
   `IncomeStatementRow`: `cost_of_revenue`, `research_and_development`,
