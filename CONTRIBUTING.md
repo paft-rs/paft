@@ -5,10 +5,17 @@ Thank you for your interest in contributing! We welcome issues, bug fixes, new f
 ## Getting Started
 
 - Ensure you have a recent Rust toolchain installed (`rustup` recommended).
-- Clone the repository and run the test suite:
+- Clone the repository and run the test suite. Routine runs skip doctests, which
+  take most of the time because every crate's doctests link Polars:
   
   ```bash
-  cargo test --workspace --all-features
+  cargo test --workspace --all-features --lib --tests
+  ```
+
+  When a change touches doc comments or examples, also run the doctests:
+
+  ```bash
+  cargo test --workspace --all-features --doc
   ```
 
 - Run linting locally to catch common issues:
@@ -17,10 +24,11 @@ Thank you for your interest in contributing! We welcome issues, bug fixes, new f
   cargo clippy --workspace --all-features -- -W clippy::all -W clippy::cargo -W clippy::pedantic -W clippy::nursery -D warnings
   ```
 
-You can also use the `justfile` helpers if you have `just` installed:
+You can also use the `justfile` helpers if you have `just` installed. The test
+recipes run `cargo nextest`, so use the `cargo test` commands above if nextest
+isn't installed:
 
 ```bash
-just test             # run all tests
 just lint             # run clippy with strict warnings
 ```
 

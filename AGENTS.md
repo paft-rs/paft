@@ -19,5 +19,10 @@ Requests, configuration, and semantic metadata shapes are strict when silently d
 - Manual/shadow deserialization for any type whose constructor enforces invariants.
 - No derived Deserialize for invariant-bearing structs unless all fields are already validated newtypes and no cross-field invariant exists.
 
+## Testing
+- Routine runs: `cargo test --workspace --all-features --lib --tests`.
+- When a change touches doc comments or examples, also run the doctests: `cargo test --workspace --all-features --doc`. They take about 12 s because every crate's doctests link Polars; the routine run takes under 1 s.
+- Don't rely on `just test`; it runs `cargo nextest`, which may not be installed.
+
 ## Clippy suppression policy
 - Prefer fixing lints. For intentional suppressions, use `#[expect(..., reason = "...")]` so stale suppressions fail linting; use `allow(..., reason = "...")` only when `expect` cannot model the feature/cfg shape.
