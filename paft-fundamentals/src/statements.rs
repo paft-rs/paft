@@ -18,16 +18,15 @@ use paft_money::{Money, Price, QuantityAmount};
 /// Expense lines on this struct - [`Self::cost_of_revenue`],
 /// [`Self::research_and_development`],
 /// [`Self::selling_general_and_administrative`],
-/// [`Self::operating_expenses`], [`Self::interest_expense`], and
-/// [`Self::income_tax_expense`] - are **negative**, as Yahoo sends them. A
-/// line is added to reach the line below it, the same way outflows are
-/// negative on [`CashflowRow`]: for example `gross_profit = total_revenue +
-/// cost_of_revenue`. A positive expense value is a credit, such as a tax
-/// benefit.
+/// [`Self::operating_expenses`], [`Self::interest_expense`],
+/// [`Self::income_tax_expense`], and [`Self::depreciation_and_amortization`] -
+/// are **negative**. A line is added to reach the line below it, the same way
+/// outflows are negative on [`CashflowRow`]: for example `gross_profit =
+/// total_revenue + cost_of_revenue`. A positive expense value is a credit,
+/// such as a tax benefit.
 ///
-/// The one exception is [`Self::depreciation_and_amortization`], which is
-/// still a **positive** expense magnitude. It comes from a source that
-/// reports it positive, and stays so until that source changes; see the field.
+/// The unusual-item fields and [`Self::stock_based_compensation`] follow their
+/// source's own convention instead; see each field.
 ///
 /// Result lines ([`Self::operating_income`], [`Self::pretax_income`],
 /// [`Self::net_income_from_continuing_operations`], [`Self::net_income`], and
@@ -60,8 +59,8 @@ use paft_money::{Money, Price, QuantityAmount};
 /// - [`Self::ebit`] is earnings before interest and taxes:
 ///   `pretax_income - interest_expense - interest_income`, where
 ///   `interest_expense` is negative.
-/// - [`Self::ebitda`] is [`Self::ebit`] plus
-///   [`Self::depreciation_and_amortization`], which is positive.
+/// - [`Self::ebitda`] is [`Self::ebit`] minus
+///   [`Self::depreciation_and_amortization`], which is negative.
 ///
 /// A value a source reports under those definitions belongs here, even where
 /// it does not reconcile exactly to this row's own line items - sources draw
@@ -129,8 +128,8 @@ pub struct IncomeStatementRow {
     /// and `ebitda` mean.
     pub ebit: Option<Money>,
     /// Earnings before interest, taxes, depreciation, and amortization,
-    /// **unadjusted**: [`Self::ebit`] plus
-    /// [`Self::depreciation_and_amortization`].
+    /// **unadjusted**: [`Self::ebit`] minus
+    /// [`Self::depreciation_and_amortization`], which is negative.
     ///
     /// Carried as reported. "Adjusted EBITDA" and similar measures that add
     /// back stock-based compensation, restructuring, impairments, or other
@@ -142,11 +141,9 @@ pub struct IncomeStatementRow {
     /// Income tax expense (provision for income taxes), negative for an expense
     /// and positive for a tax benefit.
     pub income_tax_expense: Option<Money>,
-    /// Depreciation and amortization recognized on the income statement.
-    ///
-    /// The one expense line that is **positive**, an expense magnitude, because
-    /// its source still reports it that way; the other expense lines are
-    /// negative. [`CashflowRow::depreciation_and_amortization`] is also
+    /// Depreciation and amortization recognized on the income statement,
+    /// negative like the other expense lines.
+    /// [`CashflowRow::depreciation_and_amortization`] is the same amount,
     /// positive, as an add-back within operating cash flow.
     pub depreciation_and_amortization: Option<Money>,
     /// Net income from continuing operations.
