@@ -6,6 +6,17 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Fundamentals/statements: `CashflowRow` gains `purchase_of_business`
+  (`Money`, cash paid for acquisitions, a direct cash flow, negative when
+  spent). `IncomeStatementRow` gains
+  `net_income_including_noncontrolling_interests` (`Money`, net income before
+  minority interests are subtracted). `BalanceSheetRow` gains
+  `common_stock_equity` (`Money`, total equity less preferred stock). The docs
+  of `net_income_from_continuing_operations`, `net_income`,
+  `net_income_common_stockholders` and `minority_interest` now say where each
+  sits relative to minority interests and preferred dividends, and their
+  signs. Breaking for code that constructs these rows as full literals.
+
 - Fundamentals/statements: new `MaturitySchedule` (`year_1` … `year_5`,
   `beyond`, `total`, each `Option<Money>`), the amounts due in each year after
   the balance sheet date. Its `total` is the balance sheet amount, which need

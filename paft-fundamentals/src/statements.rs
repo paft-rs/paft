@@ -152,11 +152,22 @@ pub struct IncomeStatementRow {
     /// [`CashflowRow::depreciation_and_amortization`] is the same amount,
     /// positive, as an add-back within operating cash flow.
     pub depreciation_and_amortization: Option<Money>,
-    /// Net income from continuing operations.
+    /// Net income from continuing operations, before minority interests and
+    /// preferred dividends are subtracted.
     pub net_income_from_continuing_operations: Option<Money>,
-    /// Net income.
+    /// Net income including the share of non-controlling (minority)
+    /// interests: [`Self::net_income_from_continuing_operations`] plus
+    /// discontinued operations and extraordinary items, before minority
+    /// interests are subtracted. Signed, negative for a loss.
+    ///
+    /// Yahoo's `NetIncomeAfterExtraordinaryItemsAndDiscontinuedOperations`;
+    /// subtracting minority interests from it gives [`Self::net_income`].
+    pub net_income_including_noncontrolling_interests: Option<Money>,
+    /// Net income, after minority interests and before preferred dividends.
     pub net_income: Option<Money>,
-    /// Net income attributable to common stockholders.
+    /// Net income attributable to common stockholders: [`Self::net_income`]
+    /// less preferred dividends and other distributions. Signed, negative for
+    /// a loss.
     ///
     /// Derived value as reported; see the struct-level note on derived fields.
     pub net_income_common_stockholders: Option<Money>,
@@ -240,6 +251,10 @@ pub struct BalanceSheetRow {
     pub total_liabilities: Option<Money>,
     /// Total equity.
     pub total_equity: Option<Money>,
+    /// Common stock equity: the equity belonging to common shareholders,
+    /// [`Self::total_equity`] less preferred stock. Signed, negative when the
+    /// company has a shareholders' deficit.
+    pub common_stock_equity: Option<Money>,
     /// Cash and cash equivalents.
     pub cash: Option<Money>,
     /// Long-term debt.
@@ -294,7 +309,9 @@ pub struct BalanceSheetRow {
     /// otherwise. Providers that publish treasury stock as an unsigned
     /// magnitude must negate it before mapping into this field.
     pub treasury_stock: Option<Money>,
-    /// Minority (non-controlling) interest.
+    /// Minority (non-controlling) interest: the equity in subsidiaries that
+    /// belongs to other shareholders, **positive** for an interest they own.
+    /// `None` for a company that has none.
     pub minority_interest: Option<Money>,
     /// Working capital, conceptually `current_assets - current_liabilities`.
     /// Signed: negative when current liabilities exceed current assets.
@@ -369,8 +386,9 @@ pub struct MaturitySchedule {
 /// Fields that record cash actually moving - the section subtotals
 /// [`Self::operating_cashflow`], [`Self::investing_cashflow`], and
 /// [`Self::financing_cashflow`], the individual investing and financing lines
-/// [`Self::capital_expenditures`], [`Self::issuance_of_debt`],
-/// [`Self::repayment_of_debt`], [`Self::repurchase_of_capital_stock`], and
+/// [`Self::capital_expenditures`], [`Self::purchase_of_business`],
+/// [`Self::issuance_of_debt`], [`Self::repayment_of_debt`],
+/// [`Self::repurchase_of_capital_stock`], and
 /// [`Self::cash_dividends_paid`], the supplemental
 /// [`Self::income_taxes_paid`], and the derived [`Self::free_cash_flow`] -
 /// are signed from the perspective of the company's cash balance, matching how
@@ -381,7 +399,8 @@ pub struct MaturitySchedule {
 ///
 /// This applies to outflows that are conventionally quoted as positive
 /// magnitudes elsewhere: [`Self::capital_expenditures`],
-/// [`Self::repayment_of_debt`], [`Self::repurchase_of_capital_stock`], and
+/// [`Self::purchase_of_business`], [`Self::repayment_of_debt`],
+/// [`Self::repurchase_of_capital_stock`], and
 /// [`Self::cash_dividends_paid`] are all negative for a company that spent
 /// cash. Providers that publish these as unsigned magnitudes must negate them
 /// before mapping into this struct.
@@ -431,6 +450,12 @@ pub struct CashflowRow {
     /// Negative when cash was spent on capital assets, per the struct-level
     /// sign convention.
     pub capital_expenditures: Option<Money>,
+    /// Cash paid to acquire businesses, net of the cash they held.
+    ///
+    /// **Negative** when cash was spent on acquisitions, per the struct-level
+    /// sign convention, and zero for a period without any. Proceeds from
+    /// selling businesses are not netted in.
+    pub purchase_of_business: Option<Money>,
     /// Free cash flow.
     ///
     /// Derived value as reported; see the struct-level note on derived fields.
