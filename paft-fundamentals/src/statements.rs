@@ -311,7 +311,8 @@ pub struct BalanceSheetRow {
     pub treasury_stock: Option<Money>,
     /// Minority (non-controlling) interest: the equity in subsidiaries that
     /// belongs to other shareholders, **positive** for an interest they own.
-    /// `None` for a company that has none.
+    /// `None` for a company that has none. It is not part of
+    /// [`Self::total_equity`], the parent's stockholders' equity.
     pub minority_interest: Option<Money>,
     /// Working capital, conceptually `current_assets - current_liabilities`.
     /// Signed: negative when current liabilities exceed current assets.
