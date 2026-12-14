@@ -4,7 +4,7 @@ use crate::decimal::{self, Decimal, ToPrimitive};
 use crate::error::MoneyError;
 use serde::{Deserialize, Serialize};
 use std::hash::{Hash, Hasher};
-use std::ops::{Add, Div, Mul, Sub};
+use std::ops::{Add, Div, Mul, Neg, Sub};
 
 #[cfg(feature = "dataframe")]
 use df_derive_macros::ToDataFrame;
@@ -67,7 +67,8 @@ impl ExchangeRate {
 /// Arithmetic uses operators on references that return a `Result` instead of
 /// panicking: `&a + &b` and `&a - &b` reject a currency mismatch, `&a * d` and
 /// `&a / d` scale by a [`Decimal`], and `&a / &b` returns the unitless ratio of
-/// two amounts in the same currency.
+/// two amounts in the same currency. Negation, `-&a`, is the one operator that
+/// returns a `Money`, because it cannot fail.
 ///
 /// `Hash` and `PartialEq` compare the numeric value, ignoring trailing zeros,
 /// and the currency.
@@ -221,6 +222,15 @@ impl Mul<Decimal> for &Money {
     /// decimal backend (only possible under `rust_decimal`).
     fn mul(self, rhs: Decimal) -> Self::Output {
         Ok(self.with_amount(checked_mul_decimal(&self.amount, &rhs)?))
+    }
+}
+
+impl Neg for &Money {
+    type Output = Money;
+
+    /// The same amount with its sign reversed, in the same currency.
+    fn neg(self) -> Money {
+        self.with_amount(-&self.amount)
     }
 }
 

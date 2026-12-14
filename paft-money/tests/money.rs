@@ -59,6 +59,35 @@ mod operator_tests {
     }
 
     #[test]
+    fn neg_reverses_the_sign_and_keeps_the_currency() {
+        let negated = -&usd(125);
+        assert_eq!(negated, usd(-125));
+        assert_eq!(negated.currency(), &Currency::Iso(IsoCurrency::USD));
+        assert_eq!(-&eur(-7), eur(7));
+    }
+
+    #[test]
+    fn neg_twice_gives_the_original() {
+        let original = usd_str("10.50");
+        assert_eq!(-&(-&original), original);
+    }
+
+    #[cfg(not(feature = "bigdecimal"))]
+    #[test]
+    fn neg_keeps_the_scale() {
+        let original = usd_str("10.50");
+        assert_eq!(original.amount().scale(), 2);
+        assert_eq!((-&original).amount().scale(), 2);
+    }
+
+    #[test]
+    fn neg_of_zero_is_zero_without_a_minus_sign() {
+        let zero = -&usd(0);
+        assert_eq!(zero, usd(0));
+        assert_eq!(zero.to_string(), "0 USD");
+    }
+
+    #[test]
     fn results_are_not_rounded_to_minor_units() {
         assert_eq!(
             (&usd_str("0.01") / Decimal::from(4)).unwrap(),

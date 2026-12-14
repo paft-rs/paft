@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Money: `-&money` reverses the sign of an amount, keeping the currency and
+  the scale. It returns a `Money`, not a `Result`, because negation cannot fail.
+
 - Fundamentals/statements: `CashflowRow` gains `purchase_of_business`
   (`Money`, cash paid for acquisitions, a direct cash flow, negative when
   spent). `IncomeStatementRow` gains
