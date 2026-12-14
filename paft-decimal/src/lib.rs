@@ -14,7 +14,7 @@ use std::{borrow::Cow, str::FromStr};
 
 mod constrained;
 
-pub use constrained::{DecimalConstraintError, NonNegativeDecimal, PositiveDecimal, Ratio};
+pub use constrained::{DecimalConstraintError, Fraction, NonNegativeDecimal, PositiveDecimal};
 
 /// Rounding strategy supported by decimal operations.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -415,7 +415,7 @@ impl Decimal128Mantissa for PositiveDecimal {
     }
 }
 
-impl Decimal128Mantissa for Ratio {
+impl Decimal128Mantissa for Fraction {
     fn try_to_i128_mantissa(&self, target_scale: u32) -> Option<i128> {
         self.as_decimal().try_to_i128_mantissa(target_scale)
     }

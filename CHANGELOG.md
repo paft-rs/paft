@@ -6,6 +6,41 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Fundamentals/statements: `CashflowRow` gains `purchase_of_business`
+  (`Money`, cash paid for acquisitions, a direct cash flow, negative when
+  spent). `IncomeStatementRow` gains
+  `net_income_including_noncontrolling_interests` (`Money`, net income before
+  minority interests are subtracted). `BalanceSheetRow` gains
+  `common_stock_equity` (`Money`, total equity less preferred stock). The docs
+  of `net_income_from_continuing_operations`, `net_income`,
+  `net_income_common_stockholders` and `minority_interest` now say where each
+  sits relative to minority interests and preferred dividends, and their
+  signs. Breaking for code that constructs these rows as full literals.
+
+- Fundamentals/statements: new `MaturitySchedule` (`year_1` … `year_5`,
+  `beyond`, `total`, each `Option<Money>`), the amounts due in each year after
+  the balance sheet date. Its `total` is the balance sheet amount, which need
+  not be the sum of the parts. `BalanceSheetRow` gains `invested_capital`
+  (`Money`), `treasury_shares` (`u64`, a positive share count),
+  `debt_maturities` and `operating_lease_maturities`
+  (`Option<MaturitySchedule>`). `IncomeStatementRow` gains
+  `net_interest_income` (`Money`). `CashflowRow` gains `income_taxes_paid`
+  (`Money`, negative for tax paid), `diluted_adjusted_funds_from_operations`
+  (`Money`, a REIT's diluted AFFO total) and
+  `diluted_adjusted_funds_from_operations_per_share` (`Price`, like
+  `diluted_eps`). The docs of `interest_income`, `working_capital` and
+  `tangible_book_value` now state their signs. Breaking for code that
+  constructs these rows as full literals.
+
+- Fundamentals/statements: `IncomeStatementRow` gains `total_unusual_items`,
+  `tax_effect_of_unusual_items` and `stock_based_compensation` (`Money`), and
+  `tax_rate` (`Decimal`, a ratio). Unusual items are positive for a one-off
+  cost and negative for a one-off gain, as Morningstar sends them, and their
+  tax effect has the same sign; stock-based compensation is positive. The
+  `normalized_net_income` docs now state Morningstar's definition, which adds
+  back stock-based compensation. Breaking for code that constructs the row as
+  a full literal.
+
 - Fundamentals/statements: expanded `IncomeStatementRow`, `BalanceSheetRow`,
   and `CashflowRow` with additional common line items. New on
   `IncomeStatementRow`: `cost_of_revenue`, `research_and_development`,
@@ -38,14 +73,14 @@ All notable changes to this project will be documented in this file.
     `stock_based_compensation`, `change_in_working_capital`), which are signed
     by their effect on operating cash flow and must not be summed with the
     direct flows, and from balances such as `end_cash_position`.
-  - `IncomeStatementRow` expense lines, `depreciation_and_amortization`
-    included, are positive magnitudes to be subtracted rather than signed cash
-    flows.
+  - `IncomeStatementRow` expense lines, including
+    `depreciation_and_amortization`, are negative, so each is added to reach
+    the line below it.
   - `BalanceSheetRow::treasury_stock` is carried negative, as the
     contra-equity account the equity section presents.
   - `ebit` and `ebitda` are the **unadjusted** measures only, defined as
-    `pretax_income + interest_expense - interest_income` and that plus
-    `depreciation_and_amortization`. Source-reported values under those
+    `pretax_income - interest_expense - interest_income` and that minus the
+    negative `depreciation_and_amortization`. Source-reported values under those
     definitions belong in these fields; adjusted variants such as "Adjusted
     EBITDA", with add-backs for stock-based compensation, restructuring, or
     impairments, belong in provider metadata or a distinctly named field.
@@ -136,6 +171,11 @@ All notable changes to this project will be documented in this file.
   removed string constructors produced.
 
 ### Changed
+
+- **Breaking** Decimal: `Ratio` is renamed `Fraction`, with its constraint
+  error naming `Fraction`. It holds a share of a whole between 0 and 1, such
+  as `MajorHolder::value` and `InstitutionalHolder::pct_held`; "ratio" is left
+  for a plain comparison of two values of any size.
 
 - **Breaking** Money: `Price::to_money` keeps the exact amount instead of
   rounding to the currency's minor units.

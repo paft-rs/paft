@@ -99,7 +99,8 @@ pub mod money {
 
 /// Direct access to decimal types.
 pub use paft_decimal::{
-    Decimal, DecimalConstraintError, NonNegativeDecimal, PositiveDecimal, Ratio, RoundingStrategy,
+    Decimal, DecimalConstraintError, Fraction, NonNegativeDecimal, PositiveDecimal,
+    RoundingStrategy,
 };
 
 /// Top-level re-export of the dataframe runtime traits used by paft-owned
@@ -116,7 +117,7 @@ pub mod fundamentals {
         EarningsEstimate, EarningsQuarter, EarningsQuarterEps, EarningsTrendRow, EarningsYear,
         EpsRevisions, EpsTrend, EsgInvolvement, EsgScores, EsgSummary, FundKind, FundProfile,
         FundamentalsError, IncomeStatementRow, InsiderPosition, InsiderRosterHolder,
-        InsiderTransaction, InstitutionalHolder, KeyStatistics, MajorHolder,
+        InsiderTransaction, InstitutionalHolder, KeyStatistics, MajorHolder, MaturitySchedule,
         NetSharePurchaseActivity, OtherFundKind, OtherInsiderPosition, OtherRecommendationAction,
         OtherRecommendationGrade, OtherTransactionType, PriceTarget, Profile, RecommendationAction,
         RecommendationGrade, RecommendationRow, RecommendationSummary, RevenueEstimate,

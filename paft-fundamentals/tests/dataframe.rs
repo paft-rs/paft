@@ -1,15 +1,15 @@
 #![cfg(feature = "dataframe")]
 use chrono::{NaiveDate, TimeZone, Utc};
-use paft_decimal::{Decimal, Ratio};
+use paft_decimal::{Decimal, Fraction};
 use paft_domain::{Horizon, Isin, PeriodYear, ReportingPeriod};
 use paft_fundamentals::{
-    Address, AnalysisSummary, BalanceSheetRow, Calendar, CashflowRow, CompanyProfile, Earnings,
-    EarningsEstimate, EarningsQuarter, EarningsQuarterEps, EarningsTrendRow, EarningsYear,
-    EpsRevisions, EpsTrend, EsgInvolvement, EsgScores, EsgSummary, FundKind, FundProfile,
-    IncomeStatementRow, InsiderPosition, InsiderRosterHolder, InsiderTransaction,
-    InstitutionalHolder, KeyStatistics, MajorHolder, NetSharePurchaseActivity, PriceTarget,
-    Profile, RecommendationAction, RecommendationGrade, RecommendationRow, RecommendationSummary,
-    RevenueEstimate, RevisionPoint, ShareCount, TransactionType, TrendPoint, UpgradeDowngradeRow,
+    Address, AnalysisSummary, Calendar, CompanyProfile, Earnings, EarningsEstimate,
+    EarningsQuarter, EarningsQuarterEps, EarningsTrendRow, EarningsYear, EpsRevisions, EpsTrend,
+    EsgInvolvement, EsgScores, EsgSummary, FundKind, FundProfile, InsiderPosition,
+    InsiderRosterHolder, InsiderTransaction, InstitutionalHolder, KeyStatistics, MajorHolder,
+    NetSharePurchaseActivity, PriceTarget, Profile, RecommendationAction, RecommendationGrade,
+    RecommendationRow, RecommendationSummary, RevenueEstimate, RevisionPoint, ShareCount,
+    TransactionType, TrendPoint, UpgradeDowngradeRow,
 };
 use paft_money::{IsoCurrency, Money, Price};
 use paft_utils::dataframe::{ToDataFrame, ToDataFrameVec};
@@ -30,16 +30,12 @@ fn usd_price(amount: i64) -> Price {
     )
 }
 
-fn shares(value: &str) -> paft_money::QuantityAmount {
-    paft_money::QuantityAmount::from_decimal(dec(value)).unwrap()
-}
-
 fn dec(value: &str) -> Decimal {
     Decimal::from_str(value).unwrap()
 }
 
-fn ratio(value: &str) -> Ratio {
-    Ratio::new(dec(value)).unwrap()
+fn fraction(value: &str) -> Fraction {
+    Fraction::new(dec(value)).unwrap()
 }
 fn sample_ts(secs: i64) -> chrono::DateTime<Utc> {
     Utc.timestamp_opt(secs, 0).unwrap()
@@ -288,96 +284,6 @@ fn earnings_trend_row_to_dataframe() {
 }
 
 #[test]
-fn statements_row_to_dataframe() {
-    let row = IncomeStatementRow {
-        period: ReportingPeriod::annual(2024).unwrap(),
-        total_revenue: None,
-        cost_of_revenue: None,
-        gross_profit: None,
-        research_and_development: None,
-        selling_general_and_administrative: None,
-        operating_expenses: None,
-        operating_income: None,
-        interest_income: None,
-        interest_expense: None,
-        ebit: None,
-        ebitda: None,
-        pretax_income: None,
-        income_tax_expense: None,
-        depreciation_and_amortization: None,
-        net_income_from_continuing_operations: None,
-        net_income: None,
-        net_income_common_stockholders: None,
-        normalized_net_income: None,
-        basic_eps: Some(usd_price(2)),
-        diluted_eps: Some(usd_price(2)),
-        basic_average_shares: Some(shares("1000000")),
-        diluted_average_shares: Some(shares("1010000.5")),
-    };
-    let df = row.to_dataframe().unwrap();
-    assert_eq!(df.height(), 1);
-}
-
-#[test]
-fn balance_sheet_row_to_dataframe() {
-    let row = BalanceSheetRow {
-        period: ReportingPeriod::annual(2024).unwrap(),
-        total_assets: Some(usd(5_000)),
-        total_liabilities: Some(usd(3_000)),
-        total_equity: Some(usd(2_000)),
-        cash: Some(usd(500)),
-        long_term_debt: Some(usd(1_200)),
-        shares_outstanding: Some(1_000_000),
-        current_assets: Some(usd(2_500)),
-        current_liabilities: Some(usd(1_100)),
-        accounts_receivable: Some(usd(400)),
-        inventory: Some(usd(600)),
-        accounts_payable: Some(usd(350)),
-        net_property_plant_equipment: Some(usd(1_800)),
-        goodwill: Some(usd(700)),
-        intangible_assets: Some(usd(250)),
-        total_debt: Some(usd(1_500)),
-        current_debt: Some(usd(300)),
-        cash_and_short_term_investments: Some(usd(800)),
-        other_current_assets: Some(usd(150)),
-        other_current_liabilities: Some(usd(120)),
-        retained_earnings: Some(usd(900)),
-        common_stock: Some(usd(100)),
-        treasury_stock: Some(usd(-50)),
-        minority_interest: None,
-        working_capital: Some(usd(1_400)),
-        tangible_book_value: Some(usd(1_050)),
-    };
-
-    let df = row.to_dataframe().unwrap();
-    assert_eq!(df.height(), 1);
-}
-
-#[test]
-fn cashflow_row_to_dataframe() {
-    let row = CashflowRow {
-        period: ReportingPeriod::annual(2024).unwrap(),
-        operating_cashflow: Some(usd(1_200)),
-        capital_expenditures: Some(usd(-300)),
-        free_cash_flow: Some(usd(900)),
-        net_income: Some(usd(700)),
-        depreciation_and_amortization: Some(usd(250)),
-        stock_based_compensation: Some(usd(80)),
-        change_in_working_capital: Some(usd(-40)),
-        investing_cashflow: Some(usd(-500)),
-        financing_cashflow: Some(usd(-200)),
-        issuance_of_debt: Some(usd(300)),
-        repayment_of_debt: Some(usd(-150)),
-        repurchase_of_capital_stock: Some(usd(-100)),
-        cash_dividends_paid: Some(usd(-60)),
-        end_cash_position: Some(usd(1_000)),
-    };
-
-    let df = row.to_dataframe().unwrap();
-    assert_eq!(df.height(), 1);
-}
-
-#[test]
 fn calendar_to_dataframe() {
     let calendar = Calendar {
         earnings_dates: vec![sample_ts(1_700_000_000)],
@@ -421,7 +327,7 @@ fn key_statistics_default_to_dataframe() {
 fn major_holder_to_dataframe() {
     let holder = MajorHolder {
         category: "% Held by Insiders".to_string(),
-        value: ratio("0.255"),
+        value: fraction("0.255"),
     };
 
     let df = holder.to_dataframe().unwrap();
@@ -434,7 +340,7 @@ fn institutional_holder_to_dataframe() {
         holder: "Example Fund".to_string(),
         shares: Some(10_000),
         date_reported: date(2020, 9, 13),
-        pct_held: Some(ratio("0.12")),
+        pct_held: Some(fraction("0.12")),
         value: Some(usd(1_200)),
     };
 

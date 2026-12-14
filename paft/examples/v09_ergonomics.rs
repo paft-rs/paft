@@ -12,9 +12,9 @@
 
 use chrono::{DateTime, Utc};
 use paft::prelude::{
-    AssetKind, CalendarPeriod, Candle, Currency, EpsRevisions, EpsTrend, Exchange, HistoryRequest,
-    HistoryResponse, Instrument, Interval, IsoCurrency, MajorHolder, MarketState, Ohlc,
-    OhlcPriceBasis, Price, PriceAmount, PriceBasis, QuantityAmount, Quote, Range, Ratio,
+    AssetKind, CalendarPeriod, Candle, Currency, EpsRevisions, EpsTrend, Exchange, Fraction,
+    HistoryRequest, HistoryResponse, Instrument, Interval, IsoCurrency, MajorHolder, MarketState,
+    Ohlc, OhlcPriceBasis, Price, PriceAmount, PriceBasis, QuantityAmount, Quote, Range,
     RevisionPoint, TrendPoint,
 };
 use paft::{Decimal, Result};
@@ -76,7 +76,7 @@ fn main() -> Result<()> {
 
     let insiders = MajorHolder {
         category: "% held by insiders".to_string(),
-        value: Ratio::new(Decimal::from(135) / Decimal::from(1000))?,
+        value: Fraction::new(Decimal::from(135) / Decimal::from(1000))?,
     };
     println!("{}: {}", insiders.category, insiders.value);
 

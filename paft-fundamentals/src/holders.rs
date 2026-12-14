@@ -6,7 +6,7 @@ use std::str::FromStr;
 use chrono::NaiveDate;
 #[cfg(feature = "dataframe")]
 use df_derive_macros::ToDataFrame;
-use paft_decimal::{Decimal, Ratio};
+use paft_decimal::{Decimal, Fraction};
 use paft_domain::ReportingPeriod;
 use paft_money::Money;
 
@@ -219,7 +219,7 @@ pub struct MajorHolder {
     pub category: String,
     /// The value associated with the category as a numeric fraction (e.g., 0.255 for 25.5%).
     #[cfg_attr(feature = "dataframe", df_derive(decimal(precision = 38, scale = 10)))]
-    pub value: Ratio,
+    pub value: Fraction,
 }
 
 /// Represents a single institutional or mutual fund holder.
@@ -234,7 +234,7 @@ pub struct InstitutionalHolder {
     pub date_reported: NaiveDate,
     /// The percentage of the company's outstanding shares held by this entity.
     #[cfg_attr(feature = "dataframe", df_derive(decimal(precision = 38, scale = 10)))]
-    pub pct_held: Option<Ratio>,
+    pub pct_held: Option<Fraction>,
     /// The market value of the shares held.
     pub value: Option<Money>,
 }
