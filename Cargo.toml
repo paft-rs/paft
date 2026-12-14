@@ -1,16 +1,16 @@
 [workspace]
 resolver = "2"
 members = [
-    "paft",
-    "paft-decimal",
-    "paft-core",
-    "paft-market",
-    "paft-fundamentals",
-    "paft-utils",
-    "paft-money",
-    "paft-domain",
-    "paft-aggregates",
-    "paft-prediction"
+  "paft",
+  "paft-decimal",
+  "paft-core",
+  "paft-market",
+  "paft-fundamentals",
+  "paft-utils",
+  "paft-money",
+  "paft-domain",
+  "paft-aggregates",
+  "paft-prediction",
 ]
 
 [workspace.package]
@@ -58,3 +58,6 @@ paft-domain = { path = "paft-domain", version = "0.9.0", default-features = fals
 paft-aggregates = { path = "paft-aggregates", version = "0.9.0", default-features = false }
 paft-prediction = { path = "paft-prediction", version = "0.9.0", default-features = false }
 paft-decimal = { path = "paft-decimal", version = "0.9.0", default-features = false }
+
+[profile.dev.package."*"]
+debug = "line-tables-only"
