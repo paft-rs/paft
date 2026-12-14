@@ -12,7 +12,7 @@ Backend-agnostic decimal helpers for the paft ecosystem.
 - Backend-stable helpers for plain decimal parsing, canonical rendering,
   rounding, checked arithmetic, and exact scaled-unit conversion
 - Constrained decimal newtypes: `NonNegativeDecimal`, `PositiveDecimal`, and
-  `Ratio`
+  `Fraction`
 - Serde adapters for canonical decimal strings
 - `Decimal128Mantissa` for decimal128 mantissa encoding used by DataFrame
   integrations
@@ -52,7 +52,7 @@ Quickstart
 ----------
 
 ```rust
-use paft_decimal::{self as decimal, NonNegativeDecimal, Ratio, RoundingStrategy};
+use paft_decimal::{self as decimal, NonNegativeDecimal, Fraction, RoundingStrategy};
 
 let value = decimal::parse_decimal("00123.4500").unwrap();
 assert_eq!(decimal::to_canonical_string(&value), "123.45");
@@ -64,9 +64,9 @@ assert_eq!(decimal::to_canonical_string(&rounded), "123.5");
 let size = NonNegativeDecimal::new(decimal::from_minor_units(10, 0)).unwrap();
 assert_eq!(size.to_string(), "10");
 
-let pct = Ratio::new(decimal::parse_decimal("0.135").unwrap()).unwrap();
+let pct = Fraction::new(decimal::parse_decimal("0.135").unwrap()).unwrap();
 assert_eq!(pct.to_string(), "0.135");
-assert!(Ratio::new(decimal::parse_decimal("1.2").unwrap()).is_err());
+assert!(Fraction::new(decimal::parse_decimal("1.2").unwrap()).is_err());
 ```
 
 Serde Adapters

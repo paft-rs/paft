@@ -1,6 +1,6 @@
 #[test]
 fn constrained_decimal_errors_convert_into_facade_result() {
-    use paft::prelude::{Decimal, Error, NonNegativeDecimal, PositiveDecimal, Ratio, Result};
+    use paft::prelude::{Decimal, Error, Fraction, NonNegativeDecimal, PositiveDecimal, Result};
 
     fn non_negative(value: Decimal) -> Result<NonNegativeDecimal> {
         Ok(NonNegativeDecimal::new(value)?)
@@ -10,13 +10,13 @@ fn constrained_decimal_errors_convert_into_facade_result() {
         Ok(PositiveDecimal::new(value)?)
     }
 
-    fn ratio(value: Decimal) -> Result<Ratio> {
-        Ok(Ratio::new(value)?)
+    fn fraction(value: Decimal) -> Result<Fraction> {
+        Ok(Fraction::new(value)?)
     }
 
     assert!(non_negative(Decimal::from(0)).is_ok());
     assert!(positive(Decimal::from(1)).is_ok());
-    assert!(ratio(Decimal::from(1)).is_ok());
+    assert!(fraction(Decimal::from(1)).is_ok());
 
     assert!(matches!(
         non_negative(Decimal::from(-1)),
@@ -27,7 +27,7 @@ fn constrained_decimal_errors_convert_into_facade_result() {
         Err(Error::DecimalConstraint(_))
     ));
     assert!(matches!(
-        ratio(Decimal::from(2)),
+        fraction(Decimal::from(2)),
         Err(Error::DecimalConstraint(_))
     ));
 }

@@ -99,7 +99,8 @@ pub mod money {
 
 /// Direct access to decimal types.
 pub use paft_decimal::{
-    Decimal, DecimalConstraintError, NonNegativeDecimal, PositiveDecimal, Ratio, RoundingStrategy,
+    Decimal, DecimalConstraintError, Fraction, NonNegativeDecimal, PositiveDecimal,
+    RoundingStrategy,
 };
 
 /// Top-level re-export of the dataframe runtime traits used by paft-owned

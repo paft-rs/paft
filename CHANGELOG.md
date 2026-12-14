@@ -172,6 +172,11 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- **Breaking** Decimal: `Ratio` is renamed `Fraction`, with its constraint
+  error naming `Fraction`. It holds a share of a whole between 0 and 1, such
+  as `MajorHolder::value` and `InstitutionalHolder::pct_held`; "ratio" is left
+  for a plain comparison of two values of any size.
+
 - **Breaking** Money: `Price::to_money` keeps the exact amount instead of
   rounding to the currency's minor units.
 

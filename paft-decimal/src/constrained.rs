@@ -74,7 +74,7 @@ fn is_positive(value: &Decimal) -> bool {
     value > &zero
 }
 
-fn is_ratio(value: &Decimal) -> bool {
+fn is_fraction(value: &Decimal) -> bool {
     let zero = zero();
     let one = one();
     value >= &zero && value <= &one
@@ -266,23 +266,28 @@ impl<'de> Deserialize<'de> for PositiveDecimal {
     }
 }
 
-/// Decimal constrained to `0 <= x <= 1`.
+/// Decimal constrained to `0 <= x <= 1`: a fraction of a whole, such as a share of
+/// ownership.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd)]
 #[cfg_attr(not(feature = "bigdecimal"), derive(Copy))]
-pub struct Ratio(Decimal);
+pub struct Fraction(Decimal);
 
-impl Ratio {
+impl Fraction {
     const EXPECTED: &'static str = "a decimal between 0 and 1 inclusive";
 
-    /// Builds a ratio.
+    /// Builds a fraction.
     ///
     /// # Errors
     /// Returns [`DecimalConstraintError`] when `value < 0` or `value > 1`.
     pub fn new(value: Decimal) -> Result<Self, DecimalConstraintError> {
-        if is_ratio(&value) {
+        if is_fraction(&value) {
             Ok(Self(value))
         } else {
-            Err(DecimalConstraintError::new("Ratio", Self::EXPECTED, &value))
+            Err(DecimalConstraintError::new(
+                "Fraction",
+                Self::EXPECTED,
+                &value,
+            ))
         }
     }
 
@@ -307,13 +312,13 @@ impl Ratio {
     }
 }
 
-impl AsRef<Decimal> for Ratio {
+impl AsRef<Decimal> for Fraction {
     fn as_ref(&self) -> &Decimal {
         self.as_decimal()
     }
 }
 
-impl TryFrom<Decimal> for Ratio {
+impl TryFrom<Decimal> for Fraction {
     type Error = DecimalConstraintError;
 
     fn try_from(value: Decimal) -> Result<Self, Self::Error> {
@@ -321,25 +326,25 @@ impl TryFrom<Decimal> for Ratio {
     }
 }
 
-impl From<Ratio> for Decimal {
-    fn from(value: Ratio) -> Self {
+impl From<Fraction> for Decimal {
+    fn from(value: Fraction) -> Self {
         value.into_inner()
     }
 }
 
-impl From<Ratio> for NonNegativeDecimal {
-    fn from(value: Ratio) -> Self {
+impl From<Fraction> for NonNegativeDecimal {
+    fn from(value: Fraction) -> Self {
         Self(value.into_inner())
     }
 }
 
-impl fmt::Display for Ratio {
+impl fmt::Display for Fraction {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&to_canonical_string(&self.0))
     }
 }
 
-impl Serialize for Ratio {
+impl Serialize for Fraction {
     fn serialize<S>(&self, serializer: S) -> Result<S::Ok, S::Error>
     where
         S: Serializer,
@@ -348,7 +353,7 @@ impl Serialize for Ratio {
     }
 }
 
-impl<'de> Deserialize<'de> for Ratio {
+impl<'de> Deserialize<'de> for Fraction {
     fn deserialize<D>(deserializer: D) -> Result<Self, D::Error>
     where
         D: Deserializer<'de>,

@@ -14,8 +14,8 @@ pub use crate::money::{
     Currency, IsoCurrency, Money, OtherCurrency, Price, PriceAmount, QuantityAmount,
 };
 pub use crate::{
-    Decimal, DecimalConstraintError, Error, MAX_CANONICAL_TOKEN_LEN, NonNegativeDecimal,
-    PositiveDecimal, Ratio, Result, RoundingStrategy,
+    Decimal, DecimalConstraintError, Error, Fraction, MAX_CANONICAL_TOKEN_LEN, NonNegativeDecimal,
+    PositiveDecimal, Result, RoundingStrategy,
 };
 
 // Re-export dataframe traits

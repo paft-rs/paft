@@ -61,7 +61,7 @@ the companion crates used by their constructors (`paft-decimal`, `paft-money`,
 and sometimes `paft-domain`). Facade users can import through `paft::prelude`.
 
 ```rust
-use paft_decimal::{Decimal, Ratio, parse_decimal};
+use paft_decimal::{Decimal, Fraction, parse_decimal};
 use paft_fundamentals::{
     CompanyProfile, Earnings, EarningsYear, EpsRevisions, EpsTrend, MajorHolder, Profile,
     RevisionPoint, TrendPoint,
@@ -100,7 +100,7 @@ assert_eq!(
 
 let holder = MajorHolder {
     category: "% held by insiders".into(),
-    value: Ratio::new(Decimal::from(135) / Decimal::from(1000)).unwrap(),
+    value: Fraction::new(Decimal::from(135) / Decimal::from(1000)).unwrap(),
 };
 assert_eq!(holder.value.to_string(), "0.135");
 

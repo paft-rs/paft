@@ -1,6 +1,6 @@
 #![cfg(feature = "dataframe")]
 use chrono::{NaiveDate, TimeZone, Utc};
-use paft_decimal::{Decimal, Ratio};
+use paft_decimal::{Decimal, Fraction};
 use paft_domain::{Horizon, Isin, PeriodYear, ReportingPeriod};
 use paft_fundamentals::{
     Address, AnalysisSummary, Calendar, CompanyProfile, Earnings, EarningsEstimate,
@@ -34,8 +34,8 @@ fn dec(value: &str) -> Decimal {
     Decimal::from_str(value).unwrap()
 }
 
-fn ratio(value: &str) -> Ratio {
-    Ratio::new(dec(value)).unwrap()
+fn fraction(value: &str) -> Fraction {
+    Fraction::new(dec(value)).unwrap()
 }
 fn sample_ts(secs: i64) -> chrono::DateTime<Utc> {
     Utc.timestamp_opt(secs, 0).unwrap()
@@ -327,7 +327,7 @@ fn key_statistics_default_to_dataframe() {
 fn major_holder_to_dataframe() {
     let holder = MajorHolder {
         category: "% Held by Insiders".to_string(),
-        value: ratio("0.255"),
+        value: fraction("0.255"),
     };
 
     let df = holder.to_dataframe().unwrap();
@@ -340,7 +340,7 @@ fn institutional_holder_to_dataframe() {
         holder: "Example Fund".to_string(),
         shares: Some(10_000),
         date_reported: date(2020, 9, 13),
-        pct_held: Some(ratio("0.12")),
+        pct_held: Some(fraction("0.12")),
         value: Some(usd(1_200)),
     };
 
