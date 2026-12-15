@@ -6,6 +6,19 @@ All notable changes to this project will be documented in this file.
 
 ### Added
 
+- Fundamentals/statements: the row conventions are now methods of the rows.
+  `IncomeStatementRow` gains `cost_of_revenue()`, `interest_expense()`,
+  `tax_expense()`, `da_income()` and `research_and_development()`, which
+  return the expense as a positive cost by negating the (negative) field, and
+  `diluted_average_shares()`, the field as a `Decimal`. `BalanceSheetRow`
+  gains `shares_outstanding()`, the field as a `Decimal`. `CashflowRow` gains
+  `capex()`, `dividends_paid()`, `acquisitions()` and `repurchases()`, which
+  return a payment as a positive amount by negating the field, and
+  `investment_in_working_capital()`, positive when working capital grew. They
+  negate instead of taking `abs()`, so an unexpected value of the other sign
+  stays visible as a negative cost or payment. Some share a name with a field
+  of the opposite sign or another type.
+
 - Money: `-&money` reverses the sign of an amount, keeping the currency and
   the scale. It returns a `Money`, not a `Result`, because negation cannot fail.
 

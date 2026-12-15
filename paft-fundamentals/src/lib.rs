@@ -48,6 +48,7 @@ pub mod error;
 pub mod esg;
 pub mod holders;
 pub mod profile;
+mod statement_rules;
 pub mod statements;
 pub mod statistics;
 
