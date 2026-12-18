@@ -51,6 +51,7 @@ fn income_row() -> IncomeStatementRow {
         income_tax_expense: Some(usd("700")),
         depreciation_and_amortization: Some(usd("600")),
         net_income: Some(usd("2720")),
+        net_income_from_continuing_operations: Some(usd("2715")),
         net_income_common_stockholders: Some(usd("2700")),
         basic_eps: Some(usd_price("2.72")),
         diluted_eps: Some(usd_price("2.69")),
@@ -133,6 +134,7 @@ fn statement_rows_serialize_every_field_under_its_declared_name() {
         "income_tax_expense",
         "depreciation_and_amortization",
         "net_income",
+        "net_income_from_continuing_operations",
         "net_income_common_stockholders",
         "basic_eps",
         "diluted_eps",
@@ -296,6 +298,7 @@ fn omitted_optional_fields_deserialize_to_none() {
     assert_eq!(income.period, ReportingPeriod::annual(2024).unwrap());
     assert!(income.total_revenue.is_none());
     assert!(income.ebitda.is_none());
+    assert!(income.net_income_from_continuing_operations.is_none());
     assert!(income.basic_average_shares.is_none());
 
     let balance: BalanceSheetRow = from_str(r#"{"period":"2024"}"#).unwrap();

@@ -306,6 +306,7 @@ fn statements_row_to_dataframe() {
         income_tax_expense: None,
         depreciation_and_amortization: None,
         net_income: None,
+        net_income_from_continuing_operations: None,
         net_income_common_stockholders: None,
         basic_eps: Some(usd_price(2)),
         diluted_eps: Some(usd_price(2)),
