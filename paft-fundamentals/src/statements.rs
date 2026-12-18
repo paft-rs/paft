@@ -137,6 +137,14 @@ pub struct IncomeStatementRow {
     pub depreciation_and_amortization: Option<Money>,
     /// Net income.
     pub net_income: Option<Money>,
+    /// Net income from continuing operations: the result of the recurring
+    /// business, before discontinued operations are presented separately.
+    ///
+    /// Signed like [`Self::net_income`]; negative for a loss-making period.
+    /// A source that does not break out discontinued operations has no
+    /// separate figure for this field and should leave it `None` rather than
+    /// duplicating [`Self::net_income`].
+    pub net_income_from_continuing_operations: Option<Money>,
     /// Net income attributable to common stockholders.
     ///
     /// Derived value as reported; see the struct-level note on derived fields.

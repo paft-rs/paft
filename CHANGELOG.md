@@ -12,7 +12,9 @@ All notable changes to this project will be documented in this file.
   `selling_general_and_administrative`, `operating_expenses`,
   `interest_income`, `ebit`, `ebitda`, `pretax_income`,
   `net_income_common_stockholders`, `basic_eps`, `diluted_eps`,
-  `basic_average_shares`, and `diluted_average_shares`. New on
+  `basic_average_shares`, and `diluted_average_shares`, plus
+  `net_income_from_continuing_operations` on `IncomeStatementRow` as the
+  recurring-business result before discontinued operations. New on
   `BalanceSheetRow`: `total_debt`, `current_debt`,
   `cash_and_short_term_investments`, `other_current_assets`,
   `other_current_liabilities`, `retained_earnings`, `common_stock`,
